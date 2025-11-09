@@ -1,0 +1,196 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  animals      Animal[]
+  deviceTokens DeviceToken[]
+  financeEntries FinanceEntry[]
+
+  @@map("users")
+}
+
+model DeviceToken {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  token  String @unique
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("device_tokens")
+}
+
+model Association {
+  id   String @id @default(cuid())
+  name String
+
+  // Relationships
+  breeds              Breed[]
+  associationDeadlines AssociationDeadline[]
+
+  @@map("associations")
+}
+
+model AssociationDeadline {
+  id            String @id @default(cuid())
+  associationId String @map("association_id")
+  name          String
+  days          Int
+
+  // Relationships
+  association Association @relation(fields: [associationId], references: [id], onDelete: Cascade)
+
+  @@map("association_deadlines")
+}
+
+model Breed {
+  id            String  @id @default(cuid())
+  name          String
+  associationId String? @map("association_id")
+
+  // Relationships
+  association Association? @relation(fields: [associationId], references: [id])
+  animals     Animal[]
+
+  @@map("breeds")
+}
+
+model Animal {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  name      String
+  breedId   String    @map("breed_id")
+  sex       Sex
+  birthDate DateTime? @map("birth_date")
+  father    String?
+  mother    String?
+  progeny   String?
+  photos    String[]  @default([])
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  // Relationships
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  breed         Breed          @relation(fields: [breedId], references: [id])
+  treatments    Treatment[]
+  reproductions Reproduction[]
+  awards        Award[]
+
+  @@map("animals")
+}
+
+model TreatmentType {
+  id   String @id @default(cuid())
+  name String
+
+  // Relationships
+  treatments Treatment[]
+
+  @@map("treatment_types")
+}
+
+model Treatment {
+  id              String   @id @default(cuid())
+  animalId        String   @map("animal_id")
+  treatmentTypeId String   @map("treatment_type_id")
+  date            DateTime
+  notes           String?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  animal        Animal        @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  treatmentType TreatmentType @relation(fields: [treatmentTypeId], references: [id])
+
+  @@map("treatments")
+}
+
+model ReproductionType {
+  id   String @id @default(cuid())
+  name String
+
+  // Relationships
+  reproductions Reproduction[]
+
+  @@map("reproduction_types")
+}
+
+model Reproduction {
+  id                 String    @id @default(cuid())
+  animalId           String    @map("animal_id")
+  reproductionTypeId String    @map("reproduction_type_id")
+  date               DateTime
+  stallion           String?
+  mare               String?
+  expectedDate       DateTime? @map("expected_date")
+  actualDate         DateTime? @map("actual_date")
+  notes              String?
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  // Relationships
+  animal           Animal           @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  reproductionType ReproductionType @relation(fields: [reproductionTypeId], references: [id])
+
+  @@map("reproductions")
+}
+
+model Award {
+  id          String   @id @default(cuid())
+  animalId    String   @map("animal_id")
+  title       String
+  description String?
+  date        DateTime
+  position    String?
+  location    String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relationships
+  animal Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@map("awards")
+}
+
+model FinanceEntry {
+  id          String      @id @default(cuid())
+  userId      String      @map("user_id")
+  type        FinanceType
+  amount      Decimal     @db.Decimal(10, 2)
+  description String
+  date        DateTime
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("finance_entries")
+}
+
+enum Sex {
+  male
+  female
+}
+
+enum FinanceType {
+  income
+  expense
+}

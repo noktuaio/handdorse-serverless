@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CORS Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    button {
+      padding: 10px 15px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 10px 0;
+    }
+    pre {
+      background-color: #f5f5f5;
+      padding: 10px;
+      border-radius: 4px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>CORS Test</h1>
+  <button id="testCorsBtn">Testar Endpoint CORS</button>
+  <button id="testHealthBtn">Testar Health Check</button>
+  <h2>Resultado:</h2>
+  <pre id="result">Clique em um dos botões para testar...</pre>
+
+  <script>
+    // Função para fazer requisição para um endpoint específico
+    async function makeRequest(endpoint) {
+      const resultElement = document.getElementById('result');
+      resultElement.textContent = 'Fazendo requisição...';
+      
+      try {
+        const baseUrl = 'http://localhost:3000';
+        const url = baseUrl + endpoint;
+        console.log('Fazendo requisição para:', url);
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          }
+        });
+        
+        const data = await response.json();
+        resultElement.textContent = 'Sucesso!\n\nStatus: ' + response.status + '\n\nDados:\n' + JSON.stringify(data, null, 2);
+        resultElement.style.color = 'green';
+      } catch (error) {
+        resultElement.textContent = 'Erro!\n\n' + error.message;
+        resultElement.style.color = 'red';
+      }
+    }
+
+    // Adicionar event listeners aos botões
+    document.getElementById('testCorsBtn').addEventListener('click', () => makeRequest('/api/cors-test'));
+    document.getElementById('testHealthBtn').addEventListener('click', () => makeRequest('/health'));
+  </script>
+</body>
+</html>
